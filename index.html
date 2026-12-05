@@ -147,7 +147,7 @@ function render(){if(BOOT){document.getElementById("nav").innerHTML="";document.
 function sched(){var a=document.activeElement;if(document.getElementById("dg").open||(a&&(a.id=="q"||a.id=="ts"||a.dataset&&a.dataset.wk))){pend=true;return}clearTimeout(T);T=setTimeout(render,60)}
 function fail(e){alert("No se pudo guardar: "+((e&&e.message)||"permiso denegado"))}
 function put(k,o){if(CL)CL.collection(k).doc(o.id).set(o).catch(fail);else save()}
-function rm(k,id){db[k]=db[k].filter(function(x){return x.id!=id});if(k=="cam"&&CL)CL.collection("pub").doc(id).delete().catch(function(){});if(CL)CL.collection(k).doc(id).delete().catch(fail);else save()}
+async function rm(k,id){db[k]=db[k].filter(function(x){return x.id!=id});if(k=="cam"&&CL)await CL.collection("pub").doc(id).delete().catch(function(){});if(CL)await CL.collection(k).doc(id).delete().catch(fail);else save()}
 function chkSave(){if(CL)CL.doc("meta/chk").set(db.chk).catch(fail);else save()}
 function wkSave(){if(CL)CL.doc("meta/wk").set(db.wk).catch(fail);else save()}
 function commit(k,id,o){var r=id&&db[k].filter(function(x){return x.id==id})[0];if(r)Object.assign(r,o);else{r=o;r.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);r._c=today;db[k].push(r)}r._u=today;put(k,r);if(k=="ots"&&r.recId){var rc=db.rec.filter(function(x){return x.id==r.recId})[0];if(rc&&!rc.otId){rc.otId=r.id;rc.estado="Pasada a presupuesto";put("rec",rc)}}return r}
@@ -264,7 +264,7 @@ if(t.tagName=="SELECT")return;if(t.dataset.vm){vm[t.dataset.vm]=vm[t.dataset.vm]
 if(t.dataset.hist){var hv=document.getElementById("hn").value.trim();if(!hv)return;r=commit(editing.k,editing.id,collect());r.hist=(r.hist||[]).concat([{d:today,t:hv}]);if(editing.k=="crm")r.ultimo=today;put(editing.k,r);return openForm(editing.k,r.id)}
 if(t.id=="cn")d.close();
 if(t.id=="sv"){commit(editing.k,editing.id,collect());d.close();render()}
-if(t.id=="dl"){if(!editing||!editing.id){alert("No hay registro seleccionado");return}if(!confirm("¿Eliminar este registro? La acción no se puede deshacer."))return;rm(editing.k,editing.id);d.close();render()}
+if(t.id=="dl"){if(!editing||!editing.id){alert("No hay registro seleccionado");return}if(!confirm("¿Eliminar este registro? La acción no se puede deshacer."))return;rm(editing.k,editing.id).then(function(){d.close();render()})}
 if(t.dataset.cp){var q2=db.rr.filter(function(x){return x.id==t.dataset.cp})[0];if(q2)copyTxt(q2.x||"");return}
 if(t.dataset.e2)return openForm("rr",t.dataset.e2);
 if(t.dataset.tocrm){r=commit("con",editing.id,collect());if(!r.crmId){var c2=commit("crm",null,{empresa:r.nombre,tel:r.tel,unidad:r.unidad,etapa:"Contactado",necesidad:r.interes,responsable:r.resp,ultimo:today,proxima:r.proxima,fproxima:r.fproxima});r.crmId=c2.id;put("con",r)}view="crm";d.close();return render()}
