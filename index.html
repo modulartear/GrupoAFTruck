@@ -264,7 +264,7 @@ if(t.tagName=="SELECT")return;if(t.dataset.vm){vm[t.dataset.vm]=vm[t.dataset.vm]
 if(t.dataset.hist){var hv=document.getElementById("hn").value.trim();if(!hv)return;r=commit(editing.k,editing.id,collect());r.hist=(r.hist||[]).concat([{d:today,t:hv}]);if(editing.k=="crm")r.ultimo=today;put(editing.k,r);return openForm(editing.k,r.id)}
 if(t.id=="cn")d.close();
 if(t.id=="sv"){commit(editing.k,editing.id,collect());d.close();render()}
-if(t.id=="dl"){if(t.dataset.armed!="1"){t.dataset.armed="1";t.textContent="Confirmar eliminación";return}rm(editing.k,editing.id);d.close();render()}
+if(t.id=="dl"){if(!editing||!editing.id){alert("No hay registro seleccionado");return}if(!confirm("¿Eliminar este registro? La acción no se puede deshacer."))return;rm(editing.k,editing.id);d.close();render()}
 if(t.dataset.cp){var q2=db.rr.filter(function(x){return x.id==t.dataset.cp})[0];if(q2)copyTxt(q2.x||"");return}
 if(t.dataset.e2)return openForm("rr",t.dataset.e2);
 if(t.dataset.tocrm){r=commit("con",editing.id,collect());if(!r.crmId){var c2=commit("crm",null,{empresa:r.nombre,tel:r.tel,unidad:r.unidad,etapa:"Contactado",necesidad:r.interes,responsable:r.resp,ultimo:today,proxima:r.proxima,fproxima:r.fproxima});r.crmId=c2.id;put("con",r)}view="crm";d.close();return render()}
