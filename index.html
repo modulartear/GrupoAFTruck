@@ -41,12 +41,13 @@ dialog{border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:v
 dialog::backdrop{background:#0007}.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg label{font-size:13px;color:var(--mu)}.fg .w{grid-column:1/-1}
 .em{padding:30px;text-align:center;color:var(--mu)}
 @media(max-width:600px){.fg{grid-template-columns:1fr}.m{grid-template-columns:1fr 60px}.m .bar{grid-column:1/-1;order:3}}
-.bd{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}.col{min-width:230px;flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px;min-height:140px}.col h3{font-size:17px;margin-bottom:8px}.col h3 small{color:var(--mu)}.cd{background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--tk);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:grab;font-size:14px}.cd.c{border-left-color:var(--cm)}.cd.r{border-left-color:var(--bad)}.cd small{color:var(--mu);display:block}.cd select{margin-top:6px;padding:4px;font-size:12px}.col.ov{outline:2px dashed var(--tk)}.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:8px}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.ph button{width:100%;padding:3px;font-size:12px;margin-top:3px}.ir{display:grid;grid-template-columns:1fr 130px 1fr;gap:6px;align-items:center;margin:4px 0;font-size:14px}.bn{background:var(--sf);border:1px solid var(--bad);border-left:6px solid var(--bad);border-radius:6px;padding:10px 14px;margin-bottom:14px}.bn div{font-size:14px;margin-top:3px}.bn button{margin-top:8px}.chip{display:inline-flex;gap:2px;margin:3px 8px 3px 0}.chip .btn{padding:6px 10px}@media(max-width:600px){.ir{grid-template-columns:1fr}}</style></head><body>
+.bd{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}.col{min-width:230px;flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px;min-height:140px}.col h3{font-size:17px;margin-bottom:8px}.col h3 small{color:var(--mu)}.cd{background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--tk);border-radius:6px;padding:8px 10px;margin-bottom:8px;cursor:grab;font-size:14px}.cd.c{border-left-color:var(--cm)}.cd.r{border-left-color:var(--bad)}.cd small{color:var(--mu);display:block}.cd select{margin-top:6px;padding:4px;font-size:12px}.col.ov{outline:2px dashed var(--tk)}.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:8px}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.ph button{width:100%;padding:3px;font-size:12px;margin-top:3px}.ir{display:grid;grid-template-columns:1fr 130px 1fr;gap:6px;align-items:center;margin:4px 0;font-size:14px}.bn{background:var(--sf);border:1px solid var(--bad);border-left:6px solid var(--bad);border-radius:6px;padding:10px 14px;margin-bottom:14px}.bn div{font-size:14px;margin-top:3px}.bn button{margin-top:8px}.chip{display:inline-flex;gap:2px;margin:3px 8px 3px 0}.chip .btn{padding:6px 10px}@media(max-width:600px){.ir{grid-template-columns:1fr}}#lg{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}#lg .box{width:min(380px,100%);margin:0}</style></head><body>
 <header><h1>GRUPO <b>AF</b></h1><nav id="nav"></nav>
-<span class="hb" id="st">Solo este navegador</span><button class="hb" id="bk">Copia de seguridad</button><button class="hb" id="rs">Restaurar</button><input type="file" id="fi" accept=".json" hidden></header>
+<span class="hb" id="who" style="display:none"></span><span class="hb" id="st"></span><button class="hb" id="bk">Copia de seguridad</button><button class="hb" id="rs">Restaurar</button><input type="file" id="fi" accept=".json" hidden><button class="hb" id="out" style="display:none">Salir</button></header>
 <main id="app"></main>
+<div id="lg"><div class="box"><h1 style="font-size:34px;margin-bottom:4px">GRUPO <b style="color:var(--tk)">AF</b></h1><p style="color:var(--mu);margin:0 0 14px">Ingresá con tu usuario y contraseña.</p><label>Usuario</label><input id="lu" autocomplete="username" style="margin:4px 0 10px"><label>Contraseña</label><input id="lp" type="password" autocomplete="current-password" style="margin:4px 0 12px"><button class="btn" id="lb" style="width:100%">Ingresar</button><p id="lm" style="color:var(--bad);margin:10px 0 0"></p></div></div>
 <dialog id="dg"></dialog>
-<script>
+<script id="main" type="text/plain">
 var RESP=["Socio gerente","Resp. comercial","Resp. técnico"],UN=["AF Truck","AF Camiones"],SI=["Sí","No"];
 var SC={
 crm:{t:"CRM · Empresas y contactos",n:"empresa",cols:["empresa","unidad","etapa","responsable","importe","proxima","fproxima"],f:[
@@ -98,7 +99,7 @@ function E(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"
 function $$(n){return Number(n)||0}function M(n){return "$ "+Math.round(n).toLocaleString("es-AR")}
 var today=(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)})(),mon=today.slice(0,7);
 function inM(r){return (r._c||"").slice(0,7)==mon}
-var TABS=[["dash","Panel"],["crm","CRM"],["con","Consultas"],["ots","AF Truck"],["rec","Recepción"],["abo","Abonos"],["cam","AF Camiones"],["caja","Caja"],["week","Semana"],["chk","Puesta en marcha"],["team","Equipo"]];
+var TABS=[["dash","Panel"],["crm","CRM"],["con","Consultas"],["ots","AF Truck"],["rec","Recepción"],["abo","Abonos"],["cam","AF Camiones"],["caja","Caja"],["week","Semana"],["chk","Puesta en marcha"],["team","Usuarios"]];
 function nav(){document.getElementById("nav").innerHTML=TABS.map(function(t){return '<button class="'+(view==t[0]?"on":"")+'" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")}
 document.getElementById("nav").onclick=function(e){var v=e.target.dataset.v;if(v){view=v;q="";render()}};
 function render(){nav();var a=document.getElementById("app");a.innerHTML=view=="dash"?dash():view=="chk"?chk():list(view);scrollTo(0,0)}
@@ -301,4 +302,45 @@ document.getElementById("st").textContent="Base de datos conectada";render();
 try{var lo=JSON.parse(localStorage.getItem("afdb")),has=lo&&["crm","ots","cam","caja"].some(function(k){return (lo[k]||[]).length});
 if(has&&localStorage.getItem("afmig")!="1"&&confirm("Hay datos guardados solo en este navegador. ¿Pasarlos a la base de datos compartida?")){["crm","ots","cam"].concat(ADM?["caja"]:[]).forEach(function(k){(lo[k]||[]).forEach(function(r){put(k,r)})});if(lo.chk)c.doc("meta/chk").set(Object.assign({},db.chk,lo.chk));localStorage.setItem("afmig","1")}}catch(x){}
 }catch(e){}finally{BOOT=false;render()}})();
-</script></body></html>
+async function adm(a,o){var r=await SB.functions.invoke("admin-users",{body:Object.assign({action:a},o||{})});if(r.error){var m="No se pudo completar la acción.";try{var j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}return r.data}
+function gv(i){return document.getElementById(i).value}
+function team(){return '<div class="row"><h2>Usuarios y accesos</h2></div><div class="box"><h3>Crear usuario</h3><div class="fg"><div><label>Usuario (ej: juan.perez)</label><input id="nu" autocomplete="off"></div><div><label>Nombre</label><input id="nn" autocomplete="off"></div><div><label>Contraseña (mínimo 8 caracteres)</label><input id="np" autocomplete="off"></div><div><label>Rol</label><select id="nr"><option value="revendedor">Revendedor (solo ve AF Camiones)</option><option value="comercial">Resp. comercial</option><option value="tecnico">Resp. técnico</option><option value="admin">Administrador (acceso total)</option></select></div></div><div class="row" style="margin:10px 0 0"><button class="btn" id="mk">Crear usuario</button><span id="um" style="color:var(--mu)"></span></div></div><div class="box"><h3>Usuarios</h3><div id="ul">Cargando…</div></div>'}
+async function teamFill(){var el=document.getElementById("ul");if(!el)return;try{var d=await adm("list");el.innerHTML='<div class="sc"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th></th></tr></thead><tbody>'+d.usuarios.map(function(u){return '<tr style="cursor:default"><td>'+E(u.usuario)+'</td><td>'+E(u.nombre)+'</td><td><select data-ur="'+E(u.id)+'" style="width:190px">'+Object.keys(RNM).map(function(k){return '<option value="'+k+'"'+(u.rol==k?' selected':'')+'>'+RNM[k]+'</option>'}).join('')+'</select></td><td><button class="btn g" data-up="'+E(u.id)+'">Nueva contraseña</button> <button class="btn d" data-ud="'+E(u.id)+'">Eliminar</button></td></tr>'}).join('')+'</tbody></table></div>'}catch(e){el.textContent=e.message}}
+document.addEventListener("click",async function(e){var t=e.target,m=document.getElementById("um");
+if(t.id=="mk"){try{m.style.color="var(--mu)";m.textContent="Creando…";await adm("create",{usuario:gv("nu"),nombre:gv("nn"),password:gv("np"),rol:gv("nr")});["nu","nn","np"].forEach(function(i){document.getElementById(i).value=""});m.style.color="var(--ok)";m.textContent="Usuario creado.";teamFill()}catch(x){m.style.color="var(--bad)";m.textContent=x.message}}
+if(t.dataset.up){var p=prompt("Nueva contraseña (mínimo 8 caracteres):");if(p){try{await adm("setpass",{id:t.dataset.up,password:p});alert("Contraseña actualizada.")}catch(x){alert(x.message)}}}
+if(t.dataset.ud&&confirm("¿Eliminar este usuario? Perderá el acceso de inmediato.")){try{await adm("delete",{id:t.dataset.ud});teamFill()}catch(x){alert(x.message)}}});
+document.addEventListener("change",async function(e){var t=e.target;if(t.dataset.ur){try{await adm("setrol",{id:t.dataset.ur,rol:t.value})}catch(x){alert(x.message);teamFill()}}});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var SB=supabase.createClient("https://xtdnsdelywjvqoekputh.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0ZG5zZGVseXdqdnFvZWtwdXRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDU2NjcsImV4cCI6MjExMjAyMTY2N30.IWcHVi_XTG0Afmdz_PCGvHJZYN2gNA1T9L5KRvmbnO8");
+var AF={rol:null,uid:null,nombre:""},RNM={admin:"Administrador",comercial:"Resp. comercial",tecnico:"Resp. técnico",revendedor:"Revendedor"};
+function rnd(){return Math.random().toString(36).slice(2)}
+function rolesSnap(){return{exists:true,data:function(){var o={};o[AF.uid]=AF.rol=="comercial"?"Resp. comercial":AF.rol=="tecnico"?"Resp. técnico":"";return o}}}
+function snapCol(c,cb,er){var t=null,live=true;function go(){SB.from("docs").select("id,data").eq("col",c).then(function(r){if(r.error)throw r.error;if(live)cb({docs:r.data.map(function(x){return{id:x.id,data:function(){return x.data}}})})}).catch(function(e){if(er)er(e)})}
+go();var ch=SB.channel("c-"+c+"-"+rnd()).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"col=eq."+c},function(){clearTimeout(t);t=setTimeout(go,150)}).subscribe();return function(){live=false;SB.removeChannel(ch)}}
+function ref(c,id){return{
+set:function(d){if(c=="meta"&&id=="roles")return Promise.resolve();return SB.from("docs").upsert({col:c,id:id,data:d},{onConflict:"col,id"}).then(function(r){if(r.error)throw r.error})},
+delete:function(){return SB.from("docs").delete().eq("col",c).eq("id",id).then(function(r){if(r.error)throw r.error})},
+onSnapshot:function(cb,er){if(c=="meta"&&id=="roles"){cb(rolesSnap());return function(){}}var t=null,live=true;
+function go(){SB.from("docs").select("data").eq("col",c).eq("id",id).maybeSingle().then(function(r){if(r.error)throw r.error;if(live)cb({exists:!!r.data,data:function(){return r.data?r.data.data:{}}})}).catch(function(e){if(er)er(e)})}
+go();var ch=SB.channel("d-"+c+"-"+id+"-"+rnd()).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"col=eq."+c},function(){clearTimeout(t);t=setTimeout(go,150)}).subscribe();return function(){live=false;SB.removeChannel(ch)}}}}
+var DBI={collection:function(c){return{doc:function(id){return ref(c,id)},onSnapshot:function(cb,er){return snapCol(c,cb,er)}}},doc:function(p){var a=p.split("/");return ref(a[0],a[1])}};
+var USR={canEdit:async function(){return AF.rol=="admin"},id:async function(){return AF.uid},isOwner:async function(){return AF.rol=="admin"},can:async function(){return null}};
+var DLD={save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}};
+var claude={use:async function(n){return n=="db"?DBI:n=="user"?USR:n=="downloads"?DLD:null}};
+function loginUI(m){document.getElementById("lg").style.display="flex";document.getElementById("lm").textContent=m||""}
+async function doLogin(){var u=document.getElementById("lu").value.trim().toLowerCase(),p=document.getElementById("lp").value;if(!u||!p)return;
+var r=await SB.auth.signInWithPassword({email:u.indexOf("@")>-1?u:u+"@grupoaf.app",password:p});if(r.error){document.getElementById("lm").textContent="Usuario o contraseña incorrectos.";return}location.reload()}
+document.getElementById("lb").onclick=doLogin;
+["lu","lp"].forEach(function(i){document.getElementById(i).addEventListener("keydown",function(e){if(e.key=="Enter")doLogin()})});
+document.getElementById("out").onclick=function(){SB.auth.signOut().then(function(){location.reload()})};
+(async function(){var s=(await SB.auth.getSession()).data.session;if(!s){loginUI();return}
+var p=await SB.from("perfiles").select("usuario,nombre,rol").eq("id",s.user.id).maybeSingle();
+if(!p.data){await SB.auth.signOut();loginUI("Tu usuario todavía no tiene permisos asignados. Pedile al administrador que lo configure.");return}
+AF.rol=p.data.rol;AF.uid=s.user.id;AF.nombre=p.data.nombre||p.data.usuario;
+var w=document.getElementById("who");w.textContent=AF.nombre+" · "+RNM[AF.rol];w.style.display="";document.getElementById("out").style.display="";
+var el=document.createElement("script");el.text=document.getElementById("main").textContent;document.body.appendChild(el)})();
+</script>
+</body></html>
